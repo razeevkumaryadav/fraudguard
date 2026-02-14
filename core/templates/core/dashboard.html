@@ -1,0 +1,152 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ title }} - FraudGuard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Hero Section -->
+        <div class="text-center mb-5">
+            <div class="display-1 text-primary mb-3">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <h1 class="display-4 fw-bold mb-3">FraudGuard</h1>
+            <p class="lead text-muted">
+                Real-time fraud detection powered by hybrid machine learning ensemble
+            </p>
+        </div>
+
+        <!-- System Info Card -->
+        <div class="card shadow-sm mb-4 border-0">
+            <div class="card-header bg-gradient bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle-fill me-2"></i>System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="feature-box">
+                            <i class="bi bi-tree-fill text-success fs-2"></i>
+                            <h6 class="mt-2 fw-bold">Isolation Forest</h6>
+                            <small class="text-muted">Outlier Detection</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="feature-box">
+                            <i class="bi bi-diagram-3-fill text-info fs-2"></i>
+                            <h6 class="mt-2 fw-bold">Autoencoder</h6>
+                            <small class="text-muted">Reconstruction Error</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="bi bi-share-fill text-warning fs-2"></i>
+                            <h6 class="mt-2 fw-bold">Graph Neural Network</h6>
+                            <small class="text-muted">Pattern Detection</small>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-calculator-fill me-2"></i>
+                    <strong>Hybrid Risk Score:</strong> 
+                    <code>AE × 20% + ISO × 30% + GNN × 50%</code>
+                    <br>
+                    <small>Transactions with score > 70 are flagged as high-risk</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulation Form Card -->
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient bg-dark text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-play-circle-fill me-2"></i>Run Fraud Detection Simulation
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'core:simulate' %}" id="simulationForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="n_transactions" class="form-label fw-bold">
+                            Number of Transactions
+                        </label>
+                        <input 
+                            type="number" 
+                            class="form-control form-control-lg" 
+                            id="n_transactions" 
+                            name="n_transactions" 
+                            value="{{ default_transactions }}"
+                            min="100"
+                            max="50000"
+                            step="100"
+                            required
+                        >
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Enter between 100 and 50,000 transactions. Larger simulations take more time.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="bi bi-lightning-fill me-2"></i>
+                            Run Simulation
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading Indicator -->
+                <div id="loadingIndicator" class="text-center mt-4" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">
+                        <i class="bi bi-hourglass-split me-2"></i>
+                        Running simulation... This may take a moment.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features List -->
+        <div class="card shadow-sm mt-4 border-0">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-list-check me-2"></i>Transaction Features Analyzed
+                </h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <strong>Amount:</strong> Transaction value ($)
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <strong>Card-Not-Present (CNP):</strong> Online/phone transactions
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <strong>Velocity:</strong> Transaction frequency
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <strong>Location Difference:</strong> Geographic distance from previous transaction
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Show loading indicator on form submit
+    document.getElementById('simulationForm').addEventListener('submit', function() {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('loadingIndicator').style.display = 'block';
+    });
+</script>
+{% endblock %}
